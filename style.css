@@ -653,3 +653,9 @@ a { color: inherit; text-decoration: none; }
     .cs2-panel .cs-stats { grid-template-columns: 1fr 1fr; }
     .cs2 ~ .cs-next { padding-left: 20px; padding-right: 20px; }
 }
+
+/* v4: solid bars (no blur), no counters, no client name in the page nav */
+.cs-sticky { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cs-sticky__title { display: none; }
+.cs2-tabwrap { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cs2-tabs sup, .cs2-head span { display: none; }
