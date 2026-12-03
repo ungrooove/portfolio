@@ -659,3 +659,9 @@ a { color: inherit; text-decoration: none; }
 .cs-sticky__title { display: none; }
 .cs2-tabwrap { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .cs2-tabs sup, .cs2-head span { display: none; }
+
+/* "Current job": only the label (and dot) green, same green on cards and project pages */
+:root { --now: rgba(65, 187, 75, .7); }
+.card__cap--now { color: var(--muted); }
+.card__cap--now::before, .card__cap--now span { color: var(--now); }
+.cs2-pill--now { color: var(--now); background: rgba(65, 187, 75, .12); }
