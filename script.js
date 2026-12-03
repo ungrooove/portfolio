@@ -322,7 +322,7 @@
     var title = document.querySelector('.cs-title');
     var side = '<aside class="cs2-side">' +
         '<div class="cs2-card"><div class="cs2-top"><span class="cs2-pill' + (now ? ' cs2-pill--now' : '') + '">' + (now ? 'Current job' : 'Case study') + '</span>' +
-        (year && !now ? '<small>' + year + '</small>' : '') + '</div>' + big + (big ? '<div class="cs2-bar"><i></i></div>' : '') + '</div>' +
+        '</div>' + big + (big ? '<div class="cs2-bar"><i></i></div>' : '') + '</div>' +
         '<div class="cs2-card"><dl class="cs2-rows">' + rows.join('') + '</dl></div>' +
         (link ? '<div class="cs2-card cs2-note">See it live at <a href="' + link.href + '" target="_blank" rel="noreferrer">' + link.textContent.replace(/\s*↗\s*$/, '').trim() + ' ↗</a></div>' : '') +
         '</aside>';
@@ -335,7 +335,7 @@
     groups.forEach(function (g, i) {
         var s = document.createElement('section'); s.className = 'cs2-group'; s.id = 'sec-' + (i + 1);
         s.innerHTML = '<div class="cs2-head"><h2>' + g.title + '</h2></div><div class="cs2-panel"></div>';
-        var p = s.querySelector('.cs2-panel'); g.nodes.forEach(function (el) { el.classList.remove('reveal'); p.appendChild(el); });
+        var p = s.querySelector('.cs2-panel'); g.nodes.forEach(function (el) { p.appendChild(el); });
         holder.appendChild(s); g.el = s;
     });
     var cats = CATS.filter(function (c) { return groups.some(function (g) { return g.cat === c[0]; }); });
@@ -385,5 +385,4 @@
     requestAnimationFrame(function () { var f = tabs.querySelector('button'); if (f) ink(f); fades(); bar.classList.add('ready'); spy(); });
     if (cats.length < 2) tabWrap.hidden = true;
     content.replaceChild(grid, wrap);
-    groups.forEach(function (g) { g.nodes.forEach(function (el) { if (el.parentNode !== g.el.querySelector('.cs2-panel')) g.el.querySelector('.cs2-panel').appendChild(el); }); });
 })();
