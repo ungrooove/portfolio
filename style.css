@@ -560,9 +560,6 @@ a { color: inherit; text-decoration: none; }
 .cs2-row dt { color: var(--muted); }
 .cs2-row dd { color: var(--text-soft); }
 .cs2-row dd a { border-bottom: 1px dotted currentColor; }
-.cs2-note { font-size: 13px; line-height: 1.5; color: var(--muted); }
-.cs2-note a { color: #6ea8ff; }
-.cs2-note a:hover { color: var(--text); }
 
 .cs2-main { min-width: 0; }
 .cs2-main .cs-summary { max-width: none; margin: 0; padding: 0; }
