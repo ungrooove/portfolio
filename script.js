@@ -387,3 +387,15 @@
     if (cats.length < 2) tabWrap.hidden = true;
     content.replaceChild(grid, wrap);
 })();
+
+/* opened from disk (file://): clean links need their .html back */
+(function () {
+    if (location.protocol !== 'file:') return;
+    document.querySelectorAll('a[href]').forEach(function (a) {
+        var h = a.getAttribute('href'); if (/^(https?:|mailto:|tel:|#)/.test(h)) return;
+        var m = h.match(/^([^#?]*)(.*)$/), p = m[1];
+        if (p === './' || p === '../' || p === '') p += 'index.html';
+        else if (!/\.[a-z0-9]+$/i.test(p)) p += '.html';
+        a.setAttribute('href', p + m[2]);
+    });
+})();
