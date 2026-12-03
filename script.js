@@ -332,10 +332,9 @@
     grid.innerHTML = side + '<div class="cs2-main"><nav class="cs2-tabs" role="tablist" aria-label="Filter sections"></nav><div class="cs2-groups"></div></div>';
     var main = grid.querySelector('.cs2-main'), tabs = grid.querySelector('.cs2-tabs'), holder = grid.querySelector('.cs2-groups');
     if (summary) main.insertBefore(summary, tabs);
-    var total = groups.length;
     groups.forEach(function (g, i) {
         var s = document.createElement('section'); s.className = 'cs2-group'; s.id = 'sec-' + (i + 1);
-        s.innerHTML = '<div class="cs2-head"><h2>' + g.title + '</h2><span>' + String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0') + '</span></div><div class="cs2-panel"></div>';
+        s.innerHTML = '<div class="cs2-head"><h2>' + g.title + '</h2></div><div class="cs2-panel"></div>';
         var p = s.querySelector('.cs2-panel'); g.nodes.forEach(function (el) { el.classList.remove('reveal'); p.appendChild(el); });
         holder.appendChild(s); g.el = s;
     });
@@ -353,10 +352,9 @@
         });
     }
     cats.forEach(function (c, i) {
-        var n = groups.filter(function (g) { return g.cat === c[0]; }).length;
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.cat = c[0];
         b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-        b.innerHTML = c[1] + '<sup>' + n + '</sup>';
+        b.textContent = c[1];
         b.addEventListener('click', function () {
             var first = groups.filter(function (g) { return g.cat === c[0]; })[0].el;
             lockUntil = Date.now() + 900; activate(c[0], true);
