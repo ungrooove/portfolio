@@ -280,3 +280,112 @@
     build(); loadWeather(); setInterval(loadWeather, 30 * 60 * 1000);
     setTimeout(start, 2500);
 })();
+
+/* case-study layout v3: build sticky info card + filter tabs + panels from the page markup */
+(function () {
+    var content = document.querySelector('.cs .cs-content'); if (!content) return;
+    var wrap = content.querySelector('.cs-wrap'), next = content.querySelector('.cs-next');
+    if (!wrap) return;
+    var summary = wrap.querySelector('.cs-summary'), info = wrap.querySelector('.cs-info');
+    var nodes = []; for (var n = wrap.nextElementSibling; n && n !== next; n = n.nextElementSibling) nodes.push(n);
+
+    /* group the page: every section with an <h2> starts a group; figures follow their section */
+    var groups = [], cur = { title: 'Overview', nodes: [] }; groups.push(cur);
+    nodes.forEach(function (el) {
+        var h = el.matches('section.cs-body') && el.querySelector(':scope > h2');
+        if (h) { cur = { title: h.textContent.trim(), nodes: [el] }; groups.push(cur); h.remove(); }
+        else cur.nodes.push(el);
+    });
+    groups = groups.filter(function (g) { return g.nodes.length; });
+    var CATS = [['overview', 'Overview'], ['context', 'Context'], ['did', 'What I did'], ['challenges', 'Challenges'], ['results', 'Results']];
+    groups.forEach(function (g, i) {
+        var t = g.title;
+        g.cat = (i === 0 && t === 'Overview') ? 'overview'
+              : /context|the firm/i.test(t) ? 'context'
+              : /challenge|hard part/i.test(t) ? 'challenges'
+              : /result/i.test(t) ? 'results' : 'did';
+    });
+
+    /* side card from the info sheet */
+    var rows = [], link = null, year = '';
+    if (info) [].forEach.call(info.querySelectorAll('dl > div'), function (d) {
+        var dt = d.querySelector('dt'), dd = d.querySelector('dd'); if (!dt || !dd) return;
+        var k = dt.textContent.trim();
+        if (/^link$/i.test(k) && dd.querySelector('a')) { link = dd.querySelector('a'); return; }
+        if (/^year$/i.test(k)) year = dd.textContent.trim();
+        rows.push('<div class="cs2-row' + (dd.textContent.trim().length > 22 ? ' cs2-row--stack' : '') + '"><dt>' + k + '</dt><dd>' + dd.innerHTML + '</dd></div>');
+    });
+    var now = /present/i.test(year);
+    var stat = content.querySelector('.cs-stats > div');
+    var big = stat ? '<div class="cs2-big">' + stat.querySelector('b').innerHTML + '<span>' + stat.querySelector('span').innerHTML + '</span></div>'
+                   : (year ? '<div class="cs2-big" style="font-size:24px">' + year + '</div>' : '');
+    var title = document.querySelector('.cs-title');
+    var side = '<aside class="cs2-side">' +
+        '<div class="cs2-card"><div class="cs2-top"><span class="cs2-pill' + (now ? ' cs2-pill--now' : '') + '">' + (now ? 'Current job' : 'Case study') + '</span>' +
+        (year && !now ? '<small>' + year + '</small>' : '') + '</div>' + big + (big ? '<div class="cs2-bar"><i></i></div>' : '') + '</div>' +
+        '<div class="cs2-card"><dl class="cs2-rows">' + rows.join('') + '</dl></div>' +
+        (link ? '<div class="cs2-card cs2-note">See it live at <a href="' + link.href + '" target="_blank" rel="noreferrer">' + link.textContent.replace(/\s*↗\s*$/, '').trim() + ' ↗</a></div>' : '') +
+        '</aside>';
+
+    /* layout */
+    var grid = document.createElement('div'); grid.className = 'cs2';
+    grid.innerHTML = side + '<div class="cs2-main"><nav class="cs2-tabs" role="tablist" aria-label="Filter sections"></nav><div class="cs2-groups"></div></div>';
+    var main = grid.querySelector('.cs2-main'), tabs = grid.querySelector('.cs2-tabs'), holder = grid.querySelector('.cs2-groups');
+    if (summary) main.insertBefore(summary, tabs);
+    var total = groups.length;
+    groups.forEach(function (g, i) {
+        var s = document.createElement('section'); s.className = 'cs2-group'; s.id = 'sec-' + (i + 1);
+        s.innerHTML = '<div class="cs2-head"><h2>' + g.title + '</h2><span>' + String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0') + '</span></div><div class="cs2-panel"></div>';
+        var p = s.querySelector('.cs2-panel'); g.nodes.forEach(function (el) { el.classList.remove('reveal'); p.appendChild(el); });
+        holder.appendChild(s); g.el = s;
+    });
+    var cats = CATS.filter(function (c) { return groups.some(function (g) { return g.cat === c[0]; }); });
+    var bar = document.createElement('span'); bar.className = 'cs2-ink'; tabs.appendChild(bar);
+    function ink(btn) { var cs = getComputedStyle(btn), pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight); bar.style.width = (btn.offsetWidth - pl - pr) + 'px'; bar.style.transform = 'translateX(' + (btn.offsetLeft + pl) + 'px)'; }
+    function offset() { return 48 + tabWrap.offsetHeight + 16; }
+    function centerTab(btn) { tabs.scrollTo({ left: btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2, behavior: 'smooth' }); }
+    var current = null, lockUntil = 0;
+    function activate(cat, center) {
+        if (cat === current) return; current = cat;
+        [].forEach.call(tabs.querySelectorAll('button'), function (t) {
+            var on = t.dataset.cat === cat; t.setAttribute('aria-selected', on ? 'true' : 'false');
+            if (on) { ink(t); if (center) centerTab(t); }
+        });
+    }
+    cats.forEach(function (c, i) {
+        var n = groups.filter(function (g) { return g.cat === c[0]; }).length;
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.cat = c[0];
+        b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+        b.innerHTML = c[1] + '<sup>' + n + '</sup>';
+        b.addEventListener('click', function () {
+            var first = groups.filter(function (g) { return g.cat === c[0]; })[0].el;
+            lockUntil = Date.now() + 900; activate(c[0], true);
+            scrollTo({ top: first.getBoundingClientRect().top + scrollY - offset(), behavior: 'smooth' });
+        });
+        tabs.appendChild(b);
+    });
+    current = cats.length ? cats[0][0] : null;
+    function spy() {
+        if (Date.now() < lockUntil) return;
+        var line = offset() + 40, cat = groups[0].cat;
+        groups.forEach(function (g) { if (g.el.getBoundingClientRect().top <= line) cat = g.cat; });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+            var vis = groups.filter(function (g) { return g.el.getBoundingClientRect().top < innerHeight; });
+            if (vis.length) cat = vis[vis.length - 1].cat;
+        }
+        activate(cat, true);
+    }
+    addEventListener('scroll', function () { requestAnimationFrame(spy); }, { passive: true });
+    /* wrapper with edge fades that only show when there is more to scroll */
+    var tabWrap = document.createElement('div'); tabWrap.className = 'cs2-tabwrap';
+    tabs.parentNode.insertBefore(tabWrap, tabs); tabWrap.appendChild(tabs);
+    function fades() {
+        tabWrap.classList.toggle('fade-l', tabs.scrollLeft > 2);
+        tabWrap.classList.toggle('fade-r', tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 2);
+    }
+    tabs.addEventListener('scroll', fades, { passive: true }); addEventListener('resize', function () { fades(); ink(tabs.querySelector('[aria-selected="true"]')); });
+    requestAnimationFrame(function () { var f = tabs.querySelector('button'); if (f) ink(f); fades(); bar.classList.add('ready'); spy(); });
+    if (cats.length < 2) tabWrap.hidden = true;
+    content.replaceChild(grid, wrap);
+    groups.forEach(function (g) { g.nodes.forEach(function (el) { if (el.parentNode !== g.el.querySelector('.cs2-panel')) g.el.querySelector('.cs2-panel').appendChild(el); }); });
+})();
