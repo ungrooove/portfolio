@@ -1,7 +1,11 @@
-# Clean URLs: /portfolio/ instead of /portfolio/index.html, /pages/infocenter instead of /pages/infocenter.html
+# Clean URLs: /portfolio/ and /portfolio/eivillas instead of index.html / eivillas.html
 Options -MultiViews
 DirectoryIndex index.html
 RewriteEngine On
+
+# Old links: .../pages/page(.html) -> .../page
+RewriteCond %{THE_REQUEST} \s([^?\s]*/)pages/([^/?\s.]+)(\.html)?[?\s] [NC]
+RewriteRule ^ %1%2 [R=301,L]
 
 # Old links: .../index.html -> .../
 RewriteCond %{THE_REQUEST} \s([^?\s]*/)index\.html[?\s] [NC]
