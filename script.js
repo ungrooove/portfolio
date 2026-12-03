@@ -313,7 +313,7 @@
         var k = dt.textContent.trim();
         if (/^link$/i.test(k)) { if (dd.querySelector('a')) link = dd.querySelector('a'); return; }
         if (/^year$/i.test(k)) year = dd.textContent.trim();
-        rows.push('<div class="cs2-row' + (dd.textContent.trim().length > 22 ? ' cs2-row--stack' : '') + '"><dt>' + k + '</dt><dd>' + dd.innerHTML + '</dd></div>');
+        rows.push('<div class="cs2-row"><dt>' + k + '</dt><dd>' + dd.innerHTML + '</dd></div>');
     });
     var now = /present/i.test(year);
     var stat = content.querySelector('.cs-stats > div');
