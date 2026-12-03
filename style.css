@@ -631,6 +631,9 @@ a { color: inherit; text-decoration: none; }
 
 /* v4: solid bars (no blur), no counters, no client name in the page nav */
 
+/* pill on top of the details card */
+.cs2-card > .cs2-top + .cs2-rows { margin-top: 18px; }
+
 /* "Current job": only the label (and dot) green, same green on cards and project pages */
 :root { --now: rgba(65, 187, 75, .7); }
 .card__cap--now { color: var(--muted); }

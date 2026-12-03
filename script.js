@@ -311,7 +311,7 @@
     if (info) [].forEach.call(info.querySelectorAll('dl > div'), function (d) {
         var dt = d.querySelector('dt'), dd = d.querySelector('dd'); if (!dt || !dd) return;
         var k = dt.textContent.trim();
-        if (/^link$/i.test(k) && dd.querySelector('a')) { link = dd.querySelector('a'); return; }
+        if (/^link$/i.test(k)) { if (dd.querySelector('a')) link = dd.querySelector('a'); return; }
         if (/^year$/i.test(k)) year = dd.textContent.trim();
         rows.push('<div class="cs2-row' + (dd.textContent.trim().length > 22 ? ' cs2-row--stack' : '') + '"><dt>' + k + '</dt><dd>' + dd.innerHTML + '</dd></div>');
     });
@@ -320,10 +320,11 @@
     var big = stat ? '<div class="cs2-big">' + stat.querySelector('b').innerHTML + '<span>' + stat.querySelector('span').innerHTML + '</span></div>'
                    : (year ? '<div class="cs2-big" style="font-size:24px">' + year + '</div>' : '');
     var title = document.querySelector('.cs-title');
+    var pill = '<div class="cs2-top"><span class="cs2-pill' + (now ? ' cs2-pill--now' : '') + '">' + (now ? 'Current job' : 'Case study') + '</span></div>';
+    /* with a headline figure the pill gets its own card; without one it tops the details card */
     var side = '<aside class="cs2-side">' +
-        '<div class="cs2-card"><div class="cs2-top"><span class="cs2-pill' + (now ? ' cs2-pill--now' : '') + '">' + (now ? 'Current job' : 'Case study') + '</span>' +
-        '</div>' + big + (big ? '<div class="cs2-bar"><i></i></div>' : '') + '</div>' +
-        '<div class="cs2-card"><dl class="cs2-rows">' + rows.join('') + '</dl></div>' +
+        (big ? '<div class="cs2-card">' + pill + big + '<div class="cs2-bar"><i></i></div></div>' : '') +
+        '<div class="cs2-card">' + (big ? '' : pill) + '<dl class="cs2-rows">' + rows.join('') + '</dl></div>' +
         (link ? '<div class="cs2-card cs2-note">See it live at <a href="' + link.href + '" target="_blank" rel="noreferrer">' + link.textContent.replace(/\s*↗\s*$/, '').trim() + ' ↗</a></div>' : '') +
         '</aside>';
 
